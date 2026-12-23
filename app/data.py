@@ -28,7 +28,8 @@ def query(sql: str, params: dict | None = None) -> pd.DataFrame:
 
 def database_available() -> bool:
     try:
-        query("SELECT 1 FROM fact_match LIMIT 1", {})
+        with get_db_engine().connect() as connection:
+            connection.execute(text("SELECT 1 FROM fact_match LIMIT 1"))
         return True
     except SQLAlchemyError:
         logging.getLogger(__name__).exception(
