@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import logging
+import os
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -17,7 +19,10 @@ def get_db_engine():
         database_url = st.secrets["DATABASE_URL"]
     except (StreamlitSecretNotFoundError, KeyError):
         database_url = None
-    return get_engine(database_url)
+    if database_url or os.getenv("DATABASE_URL"):
+        return get_engine(database_url)
+    snapshot = Path("data/bundesliga_demo.sqlite").resolve().as_posix()
+    return get_engine(f"sqlite:///{snapshot}")
 
 
 @st.cache_data(ttl="15m")

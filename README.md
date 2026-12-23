@@ -60,14 +60,14 @@ Raw files are cached in `data/raw` and rebuildable without further API calls. Th
 ## Streamlit Community Cloud deployment
 
 1. Push this project to a GitHub repository.
-2. Provision a PostgreSQL database accessible from Streamlit Community Cloud.
-3. In the Streamlit app settings, add a secret named `DATABASE_URL` with the SQLAlchemy URL, for example:
+2. Select this repository, branch, and `streamlit_app.py` as the app entry point in Streamlit Community Cloud.
+
+The app includes a compact SQLite snapshot for a working read-only dashboard without extra infrastructure. To use a live PostgreSQL database instead, provision one accessible from Streamlit Community Cloud and add a secret named `DATABASE_URL` in the app settings, for example:
 
    ```toml
    DATABASE_URL = "postgresql+psycopg2://USER:PASSWORD@HOST:5432/DATABASE"
    ```
 
-4. Run `python -m src.pipeline --mode full` against that PostgreSQL database before deploying, so the app has tables and data to read.
-5. In Streamlit Community Cloud, select the repository, branch, and `streamlit_app.py` as the app entry point.
+Then run `python -m src.pipeline --mode full` against that PostgreSQL database before deploying, so the app has the full schema and data to read.
 
 Never commit `.streamlit/secrets.toml`, `.env`, or database credentials. The app reads its production database URL from Streamlit secrets and continues using `DATABASE_URL` or local SQLite during local development.
