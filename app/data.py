@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-import os
-from pathlib import Path
+import logging
 
 import pandas as pd
 import streamlit as st
 from streamlit.errors import StreamlitSecretNotFoundError
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from src.load.database import get_engine
 
@@ -28,7 +28,10 @@ def query(sql: str, params: dict | None = None) -> pd.DataFrame:
 
 def database_available() -> bool:
     try:
-        query("SELECT 1", {})
+        query("SELECT 1 FROM fact_match LIMIT 1", {})
         return True
-    except Exception:
+    except SQLAlchemyError:
+        logging.getLogger(__name__).exception(
+            "Bundesliga database is unavailable or has not been initialized"
+        )
         return False

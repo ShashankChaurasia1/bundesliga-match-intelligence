@@ -1,19 +1,15 @@
-import pandas as pd
 import streamlit as st
 
 from app.data import database_available, query
 
 if not database_available():
-    st.error("Database is not loaded yet.", title="Run the pipeline")
+    st.error(
+        "The database is unavailable or has not been initialized. Configure "
+        "DATABASE_URL in Streamlit secrets, then load the schema and data.",
+        title="Database setup required",
+    )
     st.code("python -m src.pipeline --mode full")
 else:
-    summary = query("""
-        SELECT COUNT(*) AS matches,
-               COUNT(DISTINCT team_id) AS teams
-        FROM fact_match CROSS JOIN (
-            SELECT team_id FROM dim_team
-        ) teams
-    """)
     matches = query("SELECT COUNT(*) AS value FROM fact_match").iloc[0]["value"]
     seasons = query("SELECT COUNT(DISTINCT season_start_year) AS value FROM fact_match").iloc[0]["value"]
     elo = query("SELECT COUNT(*) AS value FROM elo_rating").iloc[0]["value"]
